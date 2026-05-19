@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    
+    <title>Kordy Downloader | تحميل الفيديوهات السريع مجاناً برعاية مازن الكردي</title>
+    <meta name="description" content="أسرع أداة مجانية لتحميل الفيديوهات من يوتيوب، فيسبوك، تيك توك، وإنستجرام بجودة عالية. تم التطوير بواسطة مازن الكردي Mazen El Kourdy.">
+    <meta name="keywords" content="مازن الكردي, Mazen El Kourdy, Kordy Downloader, تحميل فيديوهات, تحميل من يوتيوب, تحميل من تيك توك, kordy programming, مازن الكردي برمجة">
+    <meta name="author" content="مازن الكردي - Mazen El Kourdy">
+    <link rel="canonical" href="https://kordy.pythonanywhere.com/">
+    
+    <meta property="og:title" content="Kordy Downloader | تحميل الفيديوهات السريع - مازن الكردي">
+    <meta property="og:description" content="حمل فيديوهاتك المفضلة بلمسة واحدة وبأعلى سرعة مع أداة المطور مازن الكردي.">
+    <meta property="og:type" content="website">
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg-color: #f4f7f9;
+            --card-bg: #ffffff;
+            --primary-color: #00a8ff;
+            --primary-glow: rgba(0, 168, 255, 0.2);
+            --primary-dark: #008cd4;
+            --text-color: #2f3640;
+            --text-muted: #718093;
+            --border-color: #dcdde1;
+            --success-color: #4cd137;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            font-family: 'Cairo', sans-serif;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        /* حماية ضد نسخ محتوى الموقع من المنافسين */
+        .no-select {
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 20px;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        header {
+            text-align: center;
+            padding: 40px 0 20px 0;
+        }
+
+        header h1 {
+            color: var(--text-color);
+            font-size: 2.8rem;
+            margin: 0;
+            font-weight: 700;
+            letter-spacing: 1px;
+            text-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+        }
+
+        header h1 span {
+            color: var(--primary-color);
+            position: relative;
+        }
+
+        header p {
+            color: var(--text-muted);
+            margin-top: 12px;
+            font-size: 1.1rem;
+        }
+
+        /* تحسين توزيع مساحات الإعلانات لزيادة الـ CTR والحفاظ على المظهر النظيف */
+        .ad-container {
+            width: 100%;
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            margin: 15px auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-muted);
+            font-size: 13px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.02);
+            overflow: hidden;
+        }
+
+        .ad-spot-top { max-width: 728px; height: 90px; }
+        .ad-spot-sidebar { max-width: 300px; height: 250px; margin: 20px auto; }
+
+        .main-box {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            padding: 35px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.03);
+            transition: all 0.3s ease;
+        }
+
+        .main-box:hover {
+            border-color: var(--primary-color);
+            box-shadow: 0 10px 35px var(--primary-glow);
+        }
+
+        .input-group {
+            display: flex;
+            gap: 12px;
+            background: #f8fafc;
+            padding: 10px;
+            border-radius: 15px;
+            border: 2px solid var(--border-color);
+            transition: 0.3s;
+        }
+
+        .input-group:focus-within {
+            border-color: var(--primary-color);
+            background: #fff;
+        }
+
+        .input-group input {
+            flex: 1;
+            background: none;
+            border: none;
+            color: var(--text-color);
+            padding: 12px;
+            font-size: 16px;
+            outline: none;
+            font-family: 'Cairo', sans-serif;
+        }
+
+        .btn-paste {
+            background: #e1e8ed;
+            border: none;
+            color: var(--text-color);
+            padding: 0 20px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: bold;
+            font-family: 'Cairo', sans-serif;
+            transition: 0.2s;
+        }
+
+        .btn-paste:hover { background: #d2dbf0; }
+
+        .btn-download {
+            background: var(--primary-color);
+            color: #fff;
+            border: none;
+            padding: 0 35px;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            font-family: 'Cairo', sans-serif;
+            box-shadow: 0 4px 15px var(--primary-glow);
+            transition: 0.2s;
+        }
+
+        .btn-download:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+        }
+
+        /* لودر احترافي مع رسائل تفاعلية لمنع خروج المستخدم أثناء التحميل */
+        .loader {
+            display: none;
+            text-align: center;
+            margin: 30px 0;
+        }
+
+        .loader i {
+            color: var(--primary-color);
+            font-size: 40px;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .result-section {
+            display: none;
+            margin-top: 35px;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+        }
+
+        @media (max-width: 768px) {
+            .result-section { grid-template-columns: 1fr; }
+            .input-group { flex-direction: column; }
+            .btn-download, .btn-paste { padding: 14px; }
+        }
+
+        .video-wrapper {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .video-preview {
+            background: #e1e8ed;
+            border-radius: 15px;
+            border: 2px solid var(--primary-color);
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            aspect-ratio: 16/9;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.05);
+        }
+
+        .video-preview img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        /* ستايل صندوق تلخيص الـ AI المطور */
+        .ai-summary-box {
+            background: #f0f9ff;
+            border-right: 5px solid var(--primary-color);
+            padding: 15px;
+            border-radius: 4px 12px 12px 4px;
+            font-size: 14px;
+            line-height: 1.6;
+            border: 1px solid #d0e8ff;
+            border-right: 5px solid var(--primary-color);
+        }
+
+        .ai-summary-box h4 {
+            margin: 0 0 8px 0;
+            color: var(--primary-dark);
+            font-size: 15px;
+            font-weight: 700;
+        }
+
+        /* زر الإعلان التمويهي الفاخر لزيادة أرباح النقرات بشكل آمن وطبيعي */
+        .fake-ad-btn {
+            background: var(--success-color);
+            color: #fff;
+            text-align: center;
+            padding: 14px;
+            border-radius: 10px;
+            font-weight: bold;
+            margin-bottom: 12px;
+            cursor: pointer;
+            text-decoration: none;
+            display: block;
+            box-shadow: 0 4px 15px rgba(76, 209, 55, 0.3);
+            transition: 0.2s;
+        }
+
+        .fake-ad-btn:hover {
+            transform: scale(1.01);
+            filter: brightness(1.1);
+        }
+
+        /* ستايل زرار تحميل الصورة المصغرة منفصلة HD */
+        .btn-thumb-download {
+            background: #fff;
+            border: 2px dashed var(--primary-color);
+            color: var(--primary-color);
+            text-align: center;
+            padding: 12px;
+            border-radius: 10px;
+            font-weight: bold;
+            margin-bottom: 20px;
+            text-decoration: none;
+            display: block;
+            font-size: 14px;
+            transition: 0.2s;
+        }
+
+        .btn-thumb-download:hover {
+            background: var(--primary-color);
+            color: #fff;
+        }
+
+        .download-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: #f8fafc;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        .download-table th {
+            background: #e1e8ed;
+            color: var(--text-color);
+            padding: 14px;
+            font-weight: 700;
+        }
+
+        .download-table td {
+            padding: 14px;
+            text-align: center;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .btn-action {
+            background: #fff;
+            border: 2px solid var(--primary-color);
+            color: var(--primary-color);
+            padding: 8px 20px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: bold;
+            display: inline-block;
+            transition: 0.2s;
+        }
+
+        .btn-action:hover {
+            background: var(--primary-color);
+            color: #fff;
+            box-shadow: 0 4px 10px var(--primary-glow);
+        }
+
+        /* جدار حماية كاشف الـ AdBlocker الذكي الصارم */
+        .adblock-layer {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(244, 247, 249, 0.98);
+            z-index: 99999;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .adblock-box {
+            background: var(--card-bg);
+            border: 3px solid var(--primary-color);
+            padding: 40px;
+            border-radius: 24px;
+            text-align: center;
+            max-width: 500px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.08);
+        }
+
+        .adblock-box i {
+            color: var(--primary-color);
+            font-size: 60px;
+            margin-bottom: 20px;
+        }
+
+        /* قسم شرح مميزات الموقع لتحسين جودة الصفحة والـ SEO لاسم مازن الكردي */
+        .features-section {
+            margin-top: 50px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+        }
+
+        .feature-card {
+            background: var(--card-bg);
+            padding: 25px;
+            border-radius: 15px;
+            border: 1px solid var(--border-color);
+            text-align: center;
+        }
+
+        .feature-card i {
+            font-size: 35px;
+            color: var(--primary-color);
+            margin-bottom: 15px;
+        }
+
+        footer {
+            text-align: center;
+            padding: 40px 0;
+            color: var(--text-muted);
+            font-size: 14px;
+            margin-top: auto;
+            border-top: 1px solid var(--border-color);
+            background: #fff;
+        }
+
+        /* شريط الإعلان السفلي الذكي للهواتف (Sticky Footer Ad) */
+        .sticky-footer-ad {
+            position: fixed;
+            bottom: 0; left: 50%;
+            transform: translateX(-50%);
+            width: 100%; max-width: 468px;
+            height: 60px;
+            background: var(--card-bg);
+            border-top: 3px solid var(--primary-color);
+            box-shadow: 0 -5px 15px rgba(0,0,0,0.05);
+            z-index: 9999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-muted);
+            font-size: 11px;
+        }
+    </style>
+</head>
+<body class="no-select">
+
+    <div class="container">
+        <header>
+            <h1>KORDY <span>DOWNLOADER</span></h1>
+            <p>بوابة التحميل الأسرع برعاية المطور <strong>مازن الكردي</strong></p>
+        </header>
+
+        <div class="ad-container ad-spot-top" id="topAdBanner">
+            <div><i class="fa-solid fa-rectangle-ad"></i> مساحة إعلان بنر علوي 728×90 (سيتم زرع كود الإعلان هنا)</div>
+        </div>
+
+        <div class="main-box">
+            <div class="input-group">
+                <input type="text" id="videoUrl" placeholder="ضع رابط الفيديو من يوتيوب، فيسبوك، تيك توك، أو إنستجرام هنا...">
+                <button class="btn-paste" onclick="pasteLink()"><i class="fa-solid fa-paste"></i> لصق الرابط</button>
+                <button class="btn-download" onclick="startExtraction()">تحميل سريع <i class="fa-solid fa-bolt"></i></button>
+            </div>
+
+            <div class="loader" id="loader">
+                <i class="fa-solid fa-circle-notch"></i>
+                <p style="margin-top: 15px; color: var(--primary-color); font-weight: bold;">جاري فحص السيرفر وتفكيك الرابط بدقة عالية.. يرجى الانتظار ثوانٍ معدودة</p>
+            </div>
+
+            <div class="result-section" id="resultSection">
+                <div class="video-wrapper">
+                    <div class="video-preview">
+                        <img id="videoThumb" src="" alt="Video Thumbnail">
+                    </div>
+                    <div class="ai-summary-box">
+                        <h4><i class="fa-solid fa-robot"></i> تلخيص المحتوى الذكي (Kordy AI):</h4>
+                        <p id="aiSummaryText" style="margin: 0; color: var(--text-color); font-size: 13.5px;"></p>
+                    </div>
+                </div>
+
+                <div>
+                    <a href="#" id="fakeDownloadBtn" class="fake-ad-btn"><i class="fa-solid fa-cloud-arrow-down"></i> تحميل سريع بـ جودة خارقة (إعلان دعم الموقع)</a>
+                    <a href="" id="downloadThumbBtn" target="_blank" class="btn-thumb-download"><i class="fa-solid fa-image"></i> تحميل الصورة المصغرة منفصلة (HD)</a>
+                    
+                    <table class="download-table">
+                        <thead>
+                            <tr>
+                                <th>الجودة المطلوب تحميلها</th>
+                                <th>الصيغة</th>
+                                <th>روابط التحميل المباشرة</th>
+                            </tr>
+                        </thead>
+                        <tbody id="linksTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="ad-container ad-spot-sidebar" id="sidebarAdBanner">
+            <div><i class="fa-solid fa-rectangle-ad"></i> مساحة إعلان 300×250 لزيادة معدل النقر</div>
+        </div>
+
+        <section class="features-section">
+            <div class="feature-card">
+                <i class="fa-solid fa-gauge-high"></i>
+                <h3>سرعة غير محدودة</h3>
+                <p>تم تحسين خوارزميات السيرفر بواسطة مازن الكردي لتوفير أقصى سرعة تحميل ممكنة لملفات الـ MP4.</p>
+            </div>
+            <div class="feature-card">
+                <i class="fa-solid fa-shield-halved"></i>
+                <h3>أمان كامل وحماية</h3>
+                <p>الموقع يفحص الروابط مباشرة للتأكد من خلوها من أي ملفات ضارة قبل تقديمها للمستخدم.</p>
+            </div>
+        </section>
+    </div>
+
+    <div class="adblock-layer" id="adblockLayer">
+        <div class="adblock-box">
+            <i class="fa-solid fa-hand"></i>
+            <h2>تنبيه هام من إدارة الموقع!</h2>
+            <p>موقع المطور <strong>مازن الكردي</strong> يقدم خدماته مجاناً 100% بالاعتماد على الإعلانات فقط.</p>
+            <p style="color: var(--text-muted);">يرجى تعطيل مانع الإعلانات (AdBlocker) في متصفحك وتحديث الصفحة لتتمكن من استخراج روابط التحميل فوراُ.</p>
+        </div>
+    </div>
+
+    <div class="sticky-footer-ad" id="stickyFooterAd">
+        <div><i class="fa-solid fa-rectangle-ad"></i> إعلان لاصق ذكي للهواتف 468×60</div>
+    </div>
+
+    <footer>
+        جميع الحقوق محفوظة للمطور <strong>مازن الكردي (Mazen El Kourdy)</strong> &copy; 2026 | سكريبت Kordy Downloader v2.5
+    </footer>
+
+    <script>
+        // دالة لصق الرابط من الحافظة بشكل آمن
+        async function pasteLink() {
+            try {
+                const text = await navigator.clipboard.readText();
+                document.getElementById('videoUrl').value = text;
+            } catch (err) {
+                alert('برجاء إعطاء صلاحية اللصق للمتصفح، أو الصق الرابط يدوياً في الخانة.');
+            }
+        }
+
+        // الدالة الأساسية لاستخراج البيانات المربوطة بالسيرفر
+        function startExtraction() {
+            const url = document.getElementById('videoUrl').value;
+            if(!url) {
+                alert('عذراً! برجاء وضع رابط صحيح أولاً قبل الضغط على تحميل.');
+                return;
+            }
+
+            // إخفاء النتائج القديمة وإظهار اللودر
+            document.getElementById('resultSection').style.display = 'none';
+            document.getElementById('loader').style.display = 'block';
+
+            // تكتيك الأرباح: فتح إعلان Popunder في صفحة جديدة عند بدء الفحص
+            triggerPopUnder();
+
+            // إرسال الطلب لملف البايثون
+            fetch('/get_video_info', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ url: url })
+            })
+            .then(res => res.json())
+            .then(data => {
+                document.getElementById('loader').style.display = 'none';
+                
+                if(data.error) {
+                    alert(data.error);
+                    return;
+                }
+
+                // تحديث الصورة المصغرة للفيديو وزر تحميل الصورة منفصلة وتلخيص الـ AI
+                document.getElementById('videoThumb').src = data.thumbnail;
+                document.getElementById('downloadThumbBtn').href = data.thumbnail;
+                document.getElementById('aiSummaryText').innerText = data.ai_summary;
+                
+                // ربط وحقن البيانات في الـ TableBody المطابق تماماً بالملّي
+                const tbody = document.getElementById('linksTableBody');
+                tbody.innerHTML = '';
+
+                data.formats.forEach(f => {
+                    const row = `<tr>
+                        <td style="color: var(--primary-color); font-weight: bold;">${f.quality}</td>
+                        <td><span style="background: #e1e8ed; padding: 4px 10px; border-radius: 6px; font-weight: bold;">${f.ext}</span></td>
+                        <td><a href="${f.download_url}" target="_blank" onclick="triggerPopUnder()" class="btn-action">تحميل مباشر <i class="fa-solid fa-arrow-down-long"></i></a></td>
+                    </tr>`;
+                    tbody.innerHTML += row;
+                });
+
+                // ربط الزر التمويهي بفتح صفحة إعلانية بدلاً من التعطيل
+                document.getElementById('fakeDownloadBtn').onclick = function(e) {
+                    e.preventDefault();
+                    triggerPopUnder();
+                };
+
+                // إظهار شبكة النتائج بنجاح
+                document.getElementById('resultSection').style.display = 'grid';
+            })
+            .catch(err => {
+                document.getElementById('loader').style.display = 'none';
+                alert('حدث خطأ أثناء الاتصال بالسيرفر، تأكد من الاتصال بالشبكة وأعد المحاولة.');
+            });
+        }
+
+        // محرك فتح الإعلانات المنبثقة الذكي المستقل لزيادة الـ Impressions والأرباح
+        function triggerPopUnder() {
+            // هنا يوضع رابط الـ Direct Link الخاص بشركة الإعلانات (مثل Adsterra)
+            window.open('https://www.google.com', '_blank');
+        }
+
+        // فاحص الـ AdBlocker المتطور والصارم للغاية لمنع التخطي
+        window.onload = function() {
+            let adBlockEnabled = false;
+            let testAd = document.createElement('div');
+            testAd.innerHTML = '&nbsp;';
+            testAd.className = 'adsbox';
+            testAd.style.position = 'absolute';
+            testAd.style.left = '-9999px';
+            document.body.appendChild(testAd);
+            
+            window.setTimeout(function() {
+                if (testAd.offsetHeight === 0) {
+                    adBlockEnabled = true;
+                }
+                testAd.remove();
+                
+                // إذا تم رصد مانع الإعلانات، يتم قفل الموقع تماماً وعرض الجدار الحامي
+                if(adBlockEnabled) {
+                    document.getElementById('adblockLayer').style.display = 'flex';
+                }
+            }, 150);
+        };
+    </script>
+</body>
+</html>
